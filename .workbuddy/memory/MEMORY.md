@@ -10,7 +10,10 @@
   代码内 `tvbox_prefs` / `TvBoxConfig` 等标识**有意保留，勿改**。
 - 规模 ~86 个 `.ets` / 3.2 万行（引用数字前先实测）。最新批次：**第五十四批**（首屏高清封面 + 海报缓存分池）。
 - git 远端 `github.com/studyguy/rrvideo`（私有），push/pull 必须走 `https_proxy=http://127.0.0.1:7897`。
-  **未提交**：`.gitignore`、`build-profile.json5`（含本机签名路径 + DevEco 口令）、`交接文档.md`。
+  2026-11-07 已提交并推送 `4c174aa`（37 文件 / +4814 −1190）。
+  ★`build-profile.json5` **有意不入库**：仓库 HEAD 版本不含凭据，本机改动会首次写入签名口令
+  （`keyPassword`/`storePassword`）+ 绝对路径；`.gitignore` 注释也写明"签名与本地凭据绝不入库"。
+  提交时用 `git add -A && git restore --staged build-profile.json5` 排除，它常驻工作区为 ` M`。
 - 设备无线调试**端口每次都变**：`hdc list targets` 为空先 `hdc tconn <ip>:<port>`。
 - ★★**绝不要用 `socket.connect_ex` / 端口段扫描 / ping / ARP 判 hdc 设备活**（2026-11-07 实测踩坑，
   白白扑空四轮）：无线调试端口**不接受普通 TCP 连接**，扫出 CLOSED、全端口段 0 开放、ping 不通、
