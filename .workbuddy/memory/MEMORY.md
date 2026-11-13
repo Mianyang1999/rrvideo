@@ -9,7 +9,10 @@
 - `bundleName = com.rodger.rrvideo`；工程目录 `/Users/Rodger/Desktop/Project/RRVideo`（**不能中文名**，hvigor 报 00306003）。
   代码内 `tvbox_prefs` / `TvBoxConfig` 等标识**有意保留，勿改**。
 - 规模 ~86 个 `.ets` / 3.2 万行（引用数字前先实测）。最新批次：**第五十四批**（首屏高清封面 + 海报缓存分池）。
-- git 远端 `github.com/studyguy/rrvideo`（私有），push/pull 必须走 `https_proxy=http://127.0.0.1:7897`。
+- git 远端 `github.com/studyguy/rrvideo`（私有），push/pull **必须走代理**（用户 2026-11-13 定稿：
+  直连经常连不上）。代理已写入**仓库级 git config**：`http.proxy` / `https.proxy` = `http://127.0.0.1:7897`
+  + `http.version=HTTP/1.1`，直接 `git push` 即可，不要再手动加/去环境变量。代理端口若变，
+  改 `.git/config` 里这两项即可。
   2026-11-07 已提交并推送 `4c174aa`（37 文件 / +4814 −1190）。
   ★`build-profile.json5` **有意不入库**：仓库 HEAD 版本不含凭据，本机改动会首次写入签名口令
   （`keyPassword`/`storePassword`）+ 绝对路径；`.gitignore` 注释也写明"签名与本地凭据绝不入库"。
