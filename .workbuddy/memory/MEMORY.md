@@ -123,6 +123,9 @@ export DEVECO_SDK_HOME="/Applications/DevEco-Studio.app/Contents/sdk"
 - ★**多选项一律 `Picker(.menu)` + `SettingRow.Accessory.custom`**，不要平铺多行「已选择」。
   倍速文案用 `%g`：`%.2g` 会把 1.25 显示成「1.2×」。多季合并靠 `Core/TitleKey` + `Core/SeriesMerge`，
   回归 `scripts/series-probe/run.sh`。
+- ★★**统一夜间模式，没有日间/跟随系统**（2026-11-26 定稿，勿恢复）：`AppTheme` token 直接写夜间值
+  （无 `adaptive`）、根视图 `.preferredColorScheme(.dark)`、`Info.plist UIUserInterfaceStyle=Dark`
+  （后者管系统 sheet/键盘，缺了会漏白）。`ThemeMode` / `AppearanceView` / `AppSettings.theme` 已删。
 - ★★**内置源要能改能删**：`SourceManageView`（Route.sources）+ `AppStore.updateSite/removeSite`。
   `bootstrapIfNeeded` **不得覆盖已存在配置的 sites**（旧实现每次启动重写，删了又回来）；
   删空配置要保留空配置，别让 `configs.isEmpty` 触发整套重新灌入。`site.key` 永不变更。
