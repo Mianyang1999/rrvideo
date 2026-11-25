@@ -9,11 +9,15 @@
 - `bundleName = com.rodger.rrvideo`；工程目录 `/Users/Rodger/Desktop/Project/RRVideo`（**不能中文名**，hvigor 报 00306003）。
   代码内 `tvbox_prefs` / `TvBoxConfig` 等标识**有意保留，勿改**。
 - 规模 ~86 个 `.ets` / 3.2 万行（引用数字前先实测）。最新批次：**第五十四批**（首屏高清封面 + 海报缓存分池）。
-- git 远端 `github.com/studyguy/rrvideo`（私有），push/pull **必须走代理**（用户 2026-11-13 定稿：
-  直连经常连不上）。代理已写入**仓库级 git config**：`http.proxy` / `https.proxy` = `http://127.0.0.1:7897`
-  + `http.version=HTTP/1.1`，直接 `git push` 即可，不要再手动加/去环境变量。代理端口若变，
-  改 `.git/config` 里这两项即可。
-  2026-11-07 已提交并推送 `4c174aa`（37 文件 / +4814 −1190）。
+- git 远端已迁到 `github.com/Rodgervvv/rrvideo`（私有，2026-11-25 push 时 GitHub 报 moved，
+  已 `git remote set-url` 改好），push/pull **必须走代理**（用户 2026-11-13 定稿：直连经常连不上）。
+  代理已写入**仓库级 git config**：`http.proxy` / `https.proxy` + `http.version=HTTP/1.1`，
+  直接 `git push` 即可，不要再手动加/去环境变量。
+  ★**代理端口会变，别信旧值**：记忆里写死过 7897，2026-11-25 实测 7897 已关闭、**7890 才通**。
+  连不上先 `nc -z 127.0.0.1 <port>` 试 7890/7897，再 `curl -x http://127.0.0.1:<port> https://github.com`
+  确认，最后改 `.git/config` 里那两项。
+  2026-11-07 提交 `4c174aa`（37 文件 / +4814 −1190）；2026-11-25 提交 `26c0c9b`
+  （iOS 工程首次入库，130 文件 / +10 万行，含 UITests 与交接文档）。
   ★`build-profile.json5` **有意不入库**：仓库 HEAD 版本不含凭据，本机改动会首次写入签名口令
   （`keyPassword`/`storePassword`）+ 绝对路径；`.gitignore` 注释也写明"签名与本地凭据绝不入库"。
   提交时用 `git add -A && git restore --staged build-profile.json5` 排除，它常驻工作区为 ` M`。
