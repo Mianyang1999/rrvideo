@@ -97,13 +97,21 @@ export DEVECO_SDK_HOME="/Applications/DevEco-Studio.app/Contents/sdk"
   ——轮播每 5 秒换一张，全去查会十几秒把配额打满，详情页豆瓣分跟着消失。
 - ★**Core 层四文件（`MetaService` / `RatingsApi` / `TvmazeApi` / `RLog`）不能 import SwiftUI/UIKit**，
   这样 `scripts/ratings-probe/run.sh` 才能在宿主机直接编（少 `RLog.swift` 就编不过）。
-- ★**Hero 渐变两段式**：Hero 内部压纯黑，出图后 88pt（原 130，2026-11-26 收短）单调递减到 0；
-  **首点必须 `.black`（alpha 1）**，写 0.98 会留 RGB≈5 的缝；DOM 顺序
-  `heroSection → heroFadeBand → continueWatching`。验收靠 1206×2622 截图逐行采样，**Δ≤3 才算过**。
-- ★**Hero 高度 `min(500, max(350, width*1.12))`**（原 1.32×/560）。用户 2026-11-26 反馈
-  「海报墙离媒体类型空出一大段」——430pt 宽的机器上台 690pt，「媒体类型」被顶到 76%。
-  ★同时 `heroInfo` 必须 `.allowsHitTesting(false)`：它 `frame(height:) + contentShape` 盖住整块 Hero，
+- ★**Hero 渐变两段式**：Hero 内部压纯黑，出图后 **56pt**（130 → 88 → 56，2026-11-26 连收两次）
+  单调递减到 0；**首点必须 `.black`（alpha 1）**，写 0.98 会留 RGB≈5 的缝；DOM 顺序
+  `heroSection → heroFadeBand → heroDotsRow → continueWatching → mediaTypeSection`。
+  验收靠截图逐行采样，**Δ≤3 才算过**（实测可见过渡 52.7pt / 1320 宽 @3x）。
+- ★**Hero 高度 `min(530, max(360, width*1.22))`**（1.32×/560 → 1.12×/500 → 现在 1.22×/530）。
+  两次调整：先因「海报墙离媒体类型空出一大段」（430pt 机器上 690pt、媒体类型被顶到 76%）
+  收到 1.12，又因「海报高度上尽量完整」放宽到 1.22。★**1.3+ 会回到「首屏只有一张大图」**。
+  ★`heroInfo` 必须 `.allowsHitTesting(false)`：它 `frame(height:) + contentShape` 盖住整块 Hero，
   否则轮播横滑全被截走（表现「海报墙划不动」）。回归用例 `testHeroSwipe`。
+- ★**指示器不在 `heroInfo` 里**（2026-11-26 移出）：它画在过渡带收尾
+  （`heroDotsRow`，`.padding(.top,-6)` + `.bottom,8`），距「媒体类型」约 12pt。
+  颜色走 `AppTheme.text`，写死白色在浅色主题下等于消失；只有 >1 张海报才画点。
+- ★**`PosterImage` hero 模式竖图顶部对齐裁切**：`.frame(alignment: .top)` 在子视图超出 frame 时
+  **不生效**，必须自己算 `offset(y: (fill高度 - 容器高度) / 2)`。裁切全落底部，
+  底部正好被压黑渐变盖住 → 观感等于完整海报。
 - ★**左滑返回只在二级页挂**（`SearchView` 按 `isRoot` 分支）；震动是 `settings.swipeBackHaptic`，
   一级 tab 根页挂上只会白震一下（没有上一页）。
 - ★**多选项一律 `Picker(.menu)` + `SettingRow.Accessory.custom`**，不要平铺多行「已选择」。
