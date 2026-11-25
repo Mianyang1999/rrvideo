@@ -82,3 +82,22 @@ export DEVECO_SDK_HOME="/Applications/DevEco-Studio.app/Contents/sdk"
 
 ## 4. 方法论
 涉及播放行为 / 内容识别 / 播放器干预的功能，**先真机埋纯观测日志探针 → 跑到问题场景 → 抓日志确认事实 → 再设计**。规则不生效就直接拉真实数据验证命中，不要假设规则正确。
+
+## 5. iOS 侧（`ios/`，2026-11-25 起第六批后可用）
+- 权威文档 `ios/HANDOFF.md`（§5.12–§5.17 是本轮四项需求的技术细节）；工程用 **XcodeGen**，
+  新增 `.swift` 必须 `xcodegen generate` 才进 target（`project.pbxproj` 是生成物）。
+- 真机/模拟器验收命令：`xcodebuild -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build`；
+  UI 测试 `UITests/HomeFlowUITests.swift`（★优先点「奥德赛2026」，它是唯一三渠道全中的评分样本）。
+- ★★**iOS 排障只能靠 `os.Logger` + `log show --info`**：`xcrun simctl spawn <UDID> log show --last 5m
+  --info --predicate 'subsystem == "com.rodger.rrvideo"'`。**不加 `--info` 什么都看不到**
+  （踩过：以为 MetaService 没生效，实际只是日志被过滤）；动态值必须 `\(v, privacy: .public)`。
+- ★★**豆瓣匿名配额只有十几次**：`200 + []`（2 字节）与「确实没这部片」响应完全一样。
+  必须 串行闸门（同时 1 个在飞）+ 金丝雀（空结果再探「庆余年」，也空→静默 3 分钟且**不写缓存**）
+  + 落盘缓存 `meta_v1|`（命中 30 天 / 只有百科 6 小时）。**首页轮播只准读 `MetaService.shared.cached()`**
+  ——轮播每 5 秒换一张，全去查会十几秒把配额打满，详情页豆瓣分跟着消失。
+- ★**Core 层四文件（`MetaService` / `RatingsApi` / `TvmazeApi` / `RLog`）不能 import SwiftUI/UIKit**，
+  这样 `scripts/ratings-probe/run.sh` 才能在宿主机直接编（少 `RLog.swift` 就编不过）。
+- ★**Hero 渐变两段式**：Hero 内部压纯黑，出图后 130pt 单调递减到 0；**首点必须 `.black`（alpha 1）**，
+  写 0.98 会留 RGB≈5 的缝；DOM 顺序 `heroSection → heroFadeBand → continueWatching`。
+  验收靠 1206×2622 截图逐行采样，**Δ≤3 才算过**。
+- 真机/模拟器判不了的：VLC 画面在模拟器只渲染右上角、AirPlay、锁屏播控、后台音频、性能。
