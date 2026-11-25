@@ -112,6 +112,12 @@ export DEVECO_SDK_HOME="/Applications/DevEco-Studio.app/Contents/sdk"
 - ★**`PosterImage` hero 模式竖图顶部对齐裁切**：`.frame(alignment: .top)` 在子视图超出 frame 时
   **不生效**，必须自己算 `offset(y: (fill高度 - 容器高度) / 2)`。裁切全落底部，
   底部正好被压黑渐变盖住 → 观感等于完整海报。
+- ★**媒体类型 = 源分类表的一级分类**（2026-11-26 第九批，用户定稿）：不再按关键词归并成固定几桶。
+  `Core/ClassTree`（扁平表恢复两级，策略与鸿蒙 `ClassTree.ets` 一致）+ `MediaTypeCatalog.MediaKind`
+  只当视觉皮肤。点圆钮 → **`CategoryView` 二级页**（`Route.category`），上方是常驻内联筛选器：
+  `Core/CategoryFilters` 按 t → by → 源维度 → 兜底 year/area 装配（Emby 不给年份）。
+  ★分类表必须**先于**列表拿到，否则父类「薄」时不知道 children、不做子类聚合（实测只显示 3 部）。
+  回归 `scripts/classtree-probe/run.sh`；本地假源 `scripts/rrmock/`。
 - ★**左滑返回只在二级页挂**（`SearchView` 按 `isRoot` 分支）；震动是 `settings.swipeBackHaptic`，
   一级 tab 根页挂上只会白震一下（没有上一页）。
 - ★**多选项一律 `Picker(.menu)` + `SettingRow.Accessory.custom`**，不要平铺多行「已选择」。
