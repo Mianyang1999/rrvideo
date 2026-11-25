@@ -97,7 +97,21 @@ export DEVECO_SDK_HOME="/Applications/DevEco-Studio.app/Contents/sdk"
   ——轮播每 5 秒换一张，全去查会十几秒把配额打满，详情页豆瓣分跟着消失。
 - ★**Core 层四文件（`MetaService` / `RatingsApi` / `TvmazeApi` / `RLog`）不能 import SwiftUI/UIKit**，
   这样 `scripts/ratings-probe/run.sh` 才能在宿主机直接编（少 `RLog.swift` 就编不过）。
-- ★**Hero 渐变两段式**：Hero 内部压纯黑，出图后 130pt 单调递减到 0；**首点必须 `.black`（alpha 1）**，
-  写 0.98 会留 RGB≈5 的缝；DOM 顺序 `heroSection → heroFadeBand → continueWatching`。
-  验收靠 1206×2622 截图逐行采样，**Δ≤3 才算过**。
+- ★**Hero 渐变两段式**：Hero 内部压纯黑，出图后 88pt（原 130，2026-11-26 收短）单调递减到 0；
+  **首点必须 `.black`（alpha 1）**，写 0.98 会留 RGB≈5 的缝；DOM 顺序
+  `heroSection → heroFadeBand → continueWatching`。验收靠 1206×2622 截图逐行采样，**Δ≤3 才算过**。
+- ★**Hero 高度 `min(500, max(350, width*1.12))`**（原 1.32×/560）。用户 2026-11-26 反馈
+  「海报墙离媒体类型空出一大段」——430pt 宽的机器上台 690pt，「媒体类型」被顶到 76%。
+  ★同时 `heroInfo` 必须 `.allowsHitTesting(false)`：它 `frame(height:) + contentShape` 盖住整块 Hero，
+  否则轮播横滑全被截走（表现「海报墙划不动」）。回归用例 `testHeroSwipe`。
+- ★**左滑返回只在二级页挂**（`SearchView` 按 `isRoot` 分支）；震动是 `settings.swipeBackHaptic`，
+  一级 tab 根页挂上只会白震一下（没有上一页）。
+- ★**多选项一律 `Picker(.menu)` + `SettingRow.Accessory.custom`**，不要平铺多行「已选择」。
+  倍速文案用 `%g`：`%.2g` 会把 1.25 显示成「1.2×」。多季合并靠 `Core/TitleKey` + `Core/SeriesMerge`，
+  回归 `scripts/series-probe/run.sh`。
+- ★★**内置源要能改能删**：`SourceManageView`（Route.sources）+ `AppStore.updateSite/removeSite`。
+  `bootstrapIfNeeded` **不得覆盖已存在配置的 sites**（旧实现每次启动重写，删了又回来）；
+  删空配置要保留空配置，别让 `configs.isEmpty` 触发整套重新灌入。`site.key` 永不变更。
 - 真机/模拟器判不了的：VLC 画面在模拟器只渲染右上角、AirPlay、锁屏播控、后台音频、性能。
+- ★真机 `devicectl list devices` 显示 `unavailable` 时 xcodebuild 会报
+  「Unable to find a destination … My Mac’s macOS platform doesn’t match」——不是工程坏了，是设备锁屏/断连。
