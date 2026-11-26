@@ -1,6 +1,8 @@
 # RR影视 · Agent 记忆（速查）
 
-> 人类权威文档 = 根目录 `HANDOFF.md`（v3）。问"某功能做没做"**先查 §7**（§7.0 已实现待验收 / §7.1 已闭环 / §7.2 真待办 / §7.3 已否决），别照旧清单重做。
+> 人类权威文档 = 根目录 `HANDOFF.md`（鸿蒙，v3）。**先读 `HANDOFF-总览.md`**（一页纸入口：定位/现状/怎么跑/还剩什么）。
+> iOS 侧权威 = `ios/HANDOFF.md`。
+> 问"某功能做没做"**先查鸿蒙 §7**（§7.0 已实现待验收 / §7.1 已闭环 / §7.2 真待办 / §7.3 已否决），别照旧清单重做。
 > 完整技术细节（ArkUI 坑全表、AdFilter 参数、封面链实现）在HANDOFF §5；本文只留最常踩的。
 
 ## 0. 定位与快照
@@ -8,7 +10,13 @@
 - **技术资产 / 作品集母体，不做上架**。公开物红线：不带内置源 / R18 / 去广告 / 域名清单；对外禁用 TVBox、聚合、爬虫、解析。
 - `bundleName = com.rodger.rrvideo`；工程目录 `/Users/Rodger/Desktop/Project/RRVideo`（**不能中文名**，hvigor 报 00306003）。
   代码内 `tvbox_prefs` / `TvBoxConfig` 等标识**有意保留，勿改**。
-- 规模 ~86 个 `.ets` / 3.2 万行（引用数字前先实测）。最新批次：**第五十四批**（首屏高清封面 + 海报缓存分池）。
+- 规模 鸿蒙 ~89 个 `.ets` / 3.37 万行，iOS 52 个 `.swift` / 1.54 万行（引用数字前先实测）。
+  鸿蒙最新批次 **第五十五批**（2026-11-07，页头/轮播/代理收尾），此后**定格待真机验收**；
+  iOS 最新 **第十四批**（2026-11-26，播放器 UI 收敛 + 工程收整）。
+- **收整后的体积口径**：工程 2.7G = `ios/build` 1.7G（增量缓存，别删）+ `ios/Vendor` 977M（VLCKit，别删）+ 源码文档约 20M。
+  日常 `scripts/clean.sh soft`，交接 `deep`（`deep` 也**不会**删 Vendor）。
+  ★`ios/build` 里只该有 `dev`（真机）与 `sim`（UITest）两个子目录；出现 `Build/`、`Index.noindex/`
+  这种同级残留说明曾经用旧命令 `-derivedDataPath ./build` 构建过，与 dev/sim 重复，可直接删。
 - git 远端已迁到 `github.com/Rodgervvv/rrvideo`（私有，2026-11-25 push 时 GitHub 报 moved，
   已 `git remote set-url` 改好），push/pull **必须走代理**（用户 2026-11-13 定稿：直连经常连不上）。
   代理已写入**仓库级 git config**：`http.proxy` / `https.proxy` + `http.version=HTTP/1.1`，
@@ -83,7 +91,19 @@ export DEVECO_SDK_HOME="/Applications/DevEco-Studio.app/Contents/sdk"
 ## 4. 方法论
 涉及播放行为 / 内容识别 / 播放器干预的功能，**先真机埋纯观测日志探针 → 跑到问题场景 → 抓日志确认事实 → 再设计**。规则不生效就直接拉真实数据验证命中，不要假设规则正确。
 
-## 5. iOS 侧（`ios/`，2026-11-25 起第六批后可用）
+## 5. iOS 侧（`ios/`，2026-11-25 起可用；权威文档 `ios/HANDOFF.md`）
+
+- ★★**`ios/Tests/` 不能空**：它是 `project.yml` 里 unit-test target 的 sources 路径，
+  git 不跟踪空目录 → 目录空掉后 `xcodegen generate` 直接报 `missing source directory`。
+  现由 `Tests/PlaceholderTests.swift` 占位（2026-11-26 补，此前新人 clone 后第一步就挂）。
+- 三个 `derivedDataPath` **别混**：`build/dev`（真机）/ `build/sim`（模拟器测试）。混用会踩缓存报假故障。
+- 装机成功判据看输出 `App installed`；设备锁屏时 `process launch` 报 `Locked` 是设备状态，不是签名问题。
+  真机构建必须带签名（`-allowProvisioningUpdates`，**不加** `CODE_SIGNING_ALLOWED=NO`），无签名包装不上。
+- `ios/scripts/` 有 **7 个离线探针**（adfilter/jse/spider-config/jsspider/series/classtree/ratings），
+  macOS 直跑无需模拟器。★`jsspider` 在**沙箱下会被拦** `Resources/js/lib/crypto-js.js` 读取，
+  报 FAIL 是环境问题，非沙箱重跑即 PASS。
+- 截图基线只准用 `scripts/rrmock` 假源拍（真实源内容不能进 docs）；`05-player` 已横屏（1300×555 条状）。
+
 - 权威文档 `ios/HANDOFF.md`（§5.12–§5.17 是本轮四项需求的技术细节）；工程用 **XcodeGen**，
   新增 `.swift` 必须 `xcodegen generate` 才进 target（`project.pbxproj` 是生成物）。
 - 真机/模拟器验收命令：`xcodebuild -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build`；
