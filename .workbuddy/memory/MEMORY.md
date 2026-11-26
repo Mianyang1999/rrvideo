@@ -129,6 +129,21 @@ export DEVECO_SDK_HOME="/Applications/DevEco-Studio.app/Contents/sdk"
 - ★★**内置源要能改能删**：`SourceManageView`（Route.sources）+ `AppStore.updateSite/removeSite`。
   `bootstrapIfNeeded` **不得覆盖已存在配置的 sites**（旧实现每次启动重写，删了又回来）；
   删空配置要保留空配置，别让 `configs.isEmpty` 触发整套重新灌入。`site.key` 永不变更。
-- 真机/模拟器判不了的：VLC 画面在模拟器只渲染右上角、AirPlay、锁屏播控、后台音频、性能。
+- ★★**默认横屏的正解：刷方向锁要刷到「最顶层已呈现的 VC」**（2026-11-26 连错三轮）。
+  `setNeedsUpdateOfSupportedInterfaceOrientations()` 只调 `rootViewController` **无效**——系统问的是
+  `fullScreenCover` 宿主那个 VC。要沿 `presentedViewController` 链一路刷（见 `refreshOrientationLock`）。
+  `enterPlayer()` 只设 mask 不发请求；`ensurePlayerLandscape()` 在 `PlayerScreen.onAppear` 发并重试
+  （0.25s × 4，见横屏就停）。★**`errorHandler` 绝不能写 `{ _ in }`**：转屏失败完全静默，
+  日志 `所有已请求的方向均不受视图控制器支持…` 是唯一线索。
+- ★★**系统画中画（PiP）只吃 `AVPlayerLayer`**：VLC 自绘 CVPixelBuffer 物理上进不去，按钮置灰 + toast。
+  源图层必须**常驻** key window（自建 2×2 `PiPHostLayerView`，`alpha 0.01`）——不能复用播放页那块
+  （页面收起图层就销毁）；**不能 hidden、alpha 不能为 0**（隐藏图层 `isReadyForDisplay` 恒 false）。
+  后台续播靠 `UIBackgroundModes=audio` + `AVAudioSession(.playback)`。
+  ★**模拟器 `isPictureInPictureSupported()` 恒为 false**，PiP 只能真机验。
+- ★★**播放器控制条 4 秒自动隐藏时，`player-*` 全从无障碍树消失** → 测试报「按钮没建」的假失败。
+  点按钮前先 `ensurePlayerControls()`；★**不要为了露出控件去点画面**，那一下是切换，反而把显示的藏了。
+  ★`app.statusBars` 在 iOS 17+ 恒为 0，状态栏只能靠导出截图看。
+- 真机/模拟器判不了的：VLC 画面在模拟器只渲染右上角、AirPlay、锁屏播控、后台音频、性能、
+  **系统画中画悬浮窗**。
 - ★真机 `devicectl list devices` 显示 `unavailable` 时 xcodebuild 会报
   「Unable to find a destination … My Mac’s macOS platform doesn’t match」——不是工程坏了，是设备锁屏/断连。
