@@ -1,6 +1,7 @@
 # RR影视 · Agent 记忆（速查）
 
-> 人类权威文档 = 根目录 `HANDOFF.md`（鸿蒙，v3）。**先读 `HANDOFF-总览.md`**（一页纸入口：定位/现状/怎么跑/还剩什么）。
+> 人类权威文档 = `harmony/HANDOFF.md`（鸿蒙，v3）。**先读 `HANDOFF-总览.md`**（一页纸入口：定位/现状/怎么跑/还剩什么）。
+> ★**目录布局（2026-11-28 收整，勿再往根堆文件）**：`entry/` 鸿蒙工程根（hvigor 要求固定）｜`harmony/` 鸿蒙文档+工具+构建脚本｜`ios/` iOS 工程｜`docs/`（ios/ harmony/ archive/ brand/ screenshots/）｜`scripts/` 只留跨平台的 `clean.sh`。
 > iOS 侧权威 = `ios/HANDOFF.md`。
 > 问"某功能做没做"**先查鸿蒙 §7**（§7.0 已实现待验收 / §7.1 已闭环 / §7.2 真待办 / §7.3 已否决），别照旧清单重做。
 > 完整技术细节（ArkUI 坑全表、AdFilter 参数、封面链实现）在HANDOFF §5；本文只留最常踩的。
@@ -10,9 +11,10 @@
 - **技术资产 / 作品集母体，不做上架**。公开物红线：不带内置源 / R18 / 去广告 / 域名清单；对外禁用 TVBox、聚合、爬虫、解析。
 - `bundleName = com.rodger.rrvideo`；工程目录 `/Users/Rodger/Desktop/Project/RRVideo`（**不能中文名**，hvigor 报 00306003）。
   代码内 `tvbox_prefs` / `TvBoxConfig` 等标识**有意保留，勿改**。
-- 规模 鸿蒙 ~89 个 `.ets` / 3.37 万行，iOS 52 个 `.swift` / 1.54 万行（引用数字前先实测）。
+- 规模 鸿蒙 ~89 个 `.ets` / 3.37 万行，iOS 56 个 `.swift` / 1.67 万行（引用数字前先实测）。
   鸿蒙最新批次 **第五十五批**（2026-11-07，页头/轮播/代理收尾），此后**定格待真机验收**；
-  iOS 最新 **第十四批**（2026-11-26，播放器 UI 收敛 + 工程收整）。
+  iOS 最新 **第三十一批**（2026-11-28，撤销 WebKit、添加源内联反馈、多仓自动首选/切换；
+  见 `.workbuddy/memory/2026-11-28.md` 与 `ios/HANDOFF.md` §5.41–§5.46）。
 - **收整后的体积口径**：工程 2.7G = `ios/build` 1.7G（增量缓存，别删）+ `ios/Vendor` 977M（VLCKit，别删）+ 源码文档约 20M。
   日常 `scripts/clean.sh soft`，交接 `deep`（`deep` 也**不会**删 Vendor）。
   ★`ios/build` 里只该有 `dev`（真机）与 `sim`（UITest）两个子目录；出现 `Build/`、`Index.noindex/`
@@ -43,6 +45,7 @@
 ## 1. 构建 / 装机
 ```bash
 cd /Users/Rodger/Desktop/Project/RRVideo
+./harmony/scripts/build.sh          # ★2026-11-28 起的一键入口（内部就是下面这条 hvigor 命令）
 export DEVECO_SDK_HOME="/Applications/DevEco-Studio.app/Contents/sdk"
 /Applications/DevEco-Studio.app/Contents/tools/node/bin/node \
   "/Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw.js" \
