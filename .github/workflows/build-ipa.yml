@@ -1,0 +1,82 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      with_vlc:
+        description: '是否下载 VLCKit（233MB，支持 MKV 等特殊编码）'
+        type: boolean
+        default: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcodegen --version 2>/dev/null || echo "xcodegen 未安装"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Fetch VLCKit
+        if: ${{ inputs.with_vlc != false }}
+        working-directory: ios
+        run: bash scripts/fetch-vlckit.sh
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project RRVideo.xcodeproj \
+            -scheme RRVideo \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/release \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build 2>&1 | tee build.log | tail -60
+
+      - name: Package unsigned IPA
+        working-directory: ios
+        run: |
+          set -e
+          APP="$(find build/release/Build/Products -maxdepth 2 -name 'RRVideo.app' -type d | head -1)"
+          echo "APP=$APP"
+          [ -n "$APP" ] || { echo "没找到 RRVideo.app"; exit 1; }
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          cd build/ipa
+          zip -qry RRVideo-unsigned.ipa Payload
+          ls -lh RRVideo-unsigned.ipa
+          shasum -a 256 RRVideo-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: RRVideo-unsigned-ipa
+          path: ios/build/ipa/RRVideo-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ios/build.log
+          if-no-files-found: ignore
+          retention-days: 7
