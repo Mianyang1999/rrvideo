@@ -6,7 +6,7 @@ on:
       with_vlc:
         description: '是否下载 VLCKit（233MB，支持 MKV 等特殊编码）'
         type: boolean
-        default: true
+        default: false
 
 jobs:
   build:
@@ -24,7 +24,7 @@ jobs:
         run: brew install xcodegen
 
       - name: Fetch VLCKit
-        if: ${{ inputs.with_vlc != false }}
+        if: ${{ inputs.with_vlc }}
         working-directory: ios
         run: |
           set -e
@@ -38,7 +38,6 @@ jobs:
           rm -f vlc.tar.xz
           echo "---- 解压后的目录结构 ----"
           find . -maxdepth 3 -type d | head -40
-          echo "---- 查找 xcframework ----"
           FOUND="$(find . -type d -name 'MobileVLCKit.xcframework' | head -1)"
           echo "FOUND=$FOUND"
           if [ -z "$FOUND" ]; then
@@ -48,9 +47,18 @@ jobs:
           if [ "$FOUND" != "./MobileVLCKit.xcframework" ]; then
             mv "$FOUND" ./MobileVLCKit.xcframework
           fi
-          echo "---- 就位后 ----"
           ls -la
-          ls MobileVLCKit.xcframework
+
+      - name: Strip VLC dependency (AVPlayer only)
+        if: ${{ !inputs.with_vlc }}
+        working-directory: ios
+        run: |
+          set -e
+          echo "---- 移除前 ----"
+          grep -n "dependencies:" -A3 project.yml || true
+          sed -i '' '/^    dependencies:$/,/^        codeSign: true$/d' project.yml
+          echo "---- 移除后 ----"
+          grep -n "dependencies:" -A3 project.yml || echo "已无 dependencies 段"
 
       - name: Generate Xcode project
         working-directory: ios
