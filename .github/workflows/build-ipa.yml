@@ -19,7 +19,6 @@ jobs:
         run: |
           sw_vers
           xcodebuild -version
-          xcodegen --version 2>/dev/null || echo "xcodegen 未安装"
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -27,7 +26,31 @@ jobs:
       - name: Fetch VLCKit
         if: ${{ inputs.with_vlc != false }}
         working-directory: ios
-        run: bash scripts/fetch-vlckit.sh
+        run: |
+          set -e
+          DEST=Vendor/MobileVLCKit-binary
+          FILE=MobileVLCKit-3.7.5-a213fd11-6de05adc.tar.xz
+          URL="https://download.videolan.org/pub/cocoapods/prod/${FILE}"
+          mkdir -p "$DEST"
+          cd "$DEST"
+          curl -L --fail -o vlc.tar.xz "$URL"
+          tar -xf vlc.tar.xz
+          rm -f vlc.tar.xz
+          echo "---- 解压后的目录结构 ----"
+          find . -maxdepth 3 -type d | head -40
+          echo "---- 查找 xcframework ----"
+          FOUND="$(find . -type d -name 'MobileVLCKit.xcframework' | head -1)"
+          echo "FOUND=$FOUND"
+          if [ -z "$FOUND" ]; then
+            echo "压缩包里没有 MobileVLCKit.xcframework"
+            exit 1
+          fi
+          if [ "$FOUND" != "./MobileVLCKit.xcframework" ]; then
+            mv "$FOUND" ./MobileVLCKit.xcframework
+          fi
+          echo "---- 就位后 ----"
+          ls -la
+          ls MobileVLCKit.xcframework
 
       - name: Generate Xcode project
         working-directory: ios
@@ -47,7 +70,7 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
-            build 2>&1 | tee build.log | tail -60
+            build 2>&1 | tee build.log | tail -80
 
       - name: Package unsigned IPA
         working-directory: ios
